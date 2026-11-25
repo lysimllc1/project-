@@ -1,16 +1,28 @@
-# DispatchSim — US Truck Dispatcher Career Simulator (prototype)
+# DispatchSim 4.0 Pro — US Truck Dispatcher Career Simulator
 
 Educational simulator. All companies, brokers, drivers, loads and documents are fictional.
+Freight demand, traffic, weather, routes and ETAs in the game are simulated, not live data.
 
-## Run it
-* **claude.ai (recommended):** open the DispatchSim artifact link on a computer or phone. Progress autosaves in that browser.
-* **Locally:** open `dist/local.html` in Chrome, Edge, Safari or Firefox (needs internet for React from cdnjs and Google Fonts), or serve the folder: `npx serve dist` → open the URL. On a phone on the same Wi-Fi, open `http://<your-computer-ip>:3000/local.html`.
+**Status:** Phase 0 of the 4.0 rebuild (branch `develop-4.0`, version 4.0.0-alpha.0).
+The stable release for players is still **3.4.1**, kept byte-for-byte in `legacy/3.4.1/`.
+Phase 0 moves everything 3.4.1 added into source form and pins its behaviour with tests;
+no gameplay rule has changed yet.
 
-## Build
+- What changed, test results, remaining issues: [`docs/PHASE0_REPORT.md`](docs/PHASE0_REPORT.md)
+- Feature inventory (sign-off list): [`docs/FEATURE_INVENTORY.md`](docs/FEATURE_INVENTORY.md)
+- Approved plan with amendments: [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md)
+- Connecting to GitHub, CI and preview: [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md)
+
+## Build and test
 ```
-./build.sh          # bundles src/ → dist/app.js with esbuild (ESBUILD=/path/to/esbuild to override)
+npm install                     # esbuild, playwright, acorn (pinned)
+npm run build                   # → dist/DispatchSim.html (single file, same layout as 3.4.1)
+npm run verify:port             # compare the script with the frozen 3.4.1 file
+npm run test:engine             # node --test regression tests + engine smoke scripts
+npx playwright install chromium && npm run test:e2e
 ```
-React 18 is loaded as a global from cdnjs; JSX is compiled with `React.createElement`.
+Open `dist/DispatchSim.html` in a browser to play (needs internet for React, fonts and the road atlas;
+the offline map works without it). React 18 is loaded as a global from cdnjs.
 
 ## Source layout
 ```
@@ -20,8 +32,15 @@ src/engine/      util · time (clock, time zones, DST) · route (offline routing
                  market (load generation, competition, negotiation, feasibility) · drivers (personality & relationships) · events (event engine)
                  agents (AI agent system: offline brains + Claude phrasing provider) · docs · career (manager, discipline, reports, XP) · coach · sim (state, step, actions, saves)
 src/i18n/        core (105 keys × 12 languages) · ext (extended keys: en/uk/es/ru) · index (t(), RTL, coverage)
-src/ui/          store (central store, real-time loop, saves), components, pages/*
-test/            engine.test.js, career.test.js, i18n.test.js (bundle with esbuild --platform=node), ui_test.py / lang_test.py (Playwright)
+src/ui/          store (central store, real-time loop, saves), components, pages/*, backup (save protection)
+src/ui/v341/     code added in 3.4.1, ported verbatim: atlas (Leaflet road atlas, hot zones), mentor, localize
+                 (live translation), stage (voice), portraits, aisettings, boundary
+src/styles/      the extra 3.4.1 style blocks, phase0.css
+src/version.js   app version shown in the interface
+tools/           build.mjs, compare-bundles.mjs (port check), repro-lmap-crash.mjs, port341.py (one-time port script)
+e2e/             Playwright browser tests (node:test), fixtures/leaflet-stub.js
+legacy/3.4.1/    the frozen release file and its SHA-256
+test/            regression.test.mjs (node --test), engine/career/i18n/stall smoke scripts, ui_test.py / lang_test.py (older Python Playwright scripts)
 ```
 
 ## Integration points (not connected)
