@@ -1,0 +1,95 @@
+TAP version 13
+# Subtest: booking through the Load Board, then Dashboard: Professional, 1366 px
+ok 1 - booking through the Load Board, then Dashboard: Professional, 1366 px
+  ---
+  duration_ms: 6444.811028
+  type: 'test'
+  ...
+# booked DS-30094; map {"mode":"blocked","fallback":true}
+# Subtest: booking through the Load Board, then Dashboard: Academy, 1366 px
+ok 2 - booking through the Load Board, then Dashboard: Academy, 1366 px
+  ---
+  duration_ms: 6266.335508
+  type: 'test'
+  ...
+# booked DS-30002; map {"mode":"blocked","fallback":true}
+# Subtest: booking through the Load Board, then Dashboard: Professional, phone 390 px
+ok 3 - booking through the Load Board, then Dashboard: Professional, phone 390 px
+  ---
+  duration_ms: 6208.97119
+  type: 'test'
+  ...
+# booked DS-30029; map {"mode":"blocked","fallback":true}
+# Subtest: map code uses window.L, not the bundle-local L
+ok 4 - map code uses window.L, not the bundle-local L # SKIP needs DS_LEAFLET=stub
+  ---
+  duration_ms: 0.238738
+  type: 'test'
+  ...
+# Subtest: messages: send to a driver, get a reply, switch threads, history is kept
+ok 5 - messages: send to a driver, get a reply, switch threads, history is kept
+  ---
+  duration_ms: 3458.394838
+  type: 'test'
+  ...
+# driver thread drv:d1 replied; switched to "Linda Park" and back
+# Subtest: unread: a reply that arrives elsewhere raises the Messages badge, opening the thread clears it
+ok 6 - unread: a reply that arrives elsewhere raises the Messages badge, opening the thread clears it
+  ---
+  duration_ms: 5949.315805
+  type: 'test'
+  ...
+# unread total before opening 5, after 4
+# Subtest: M1: a new chat message is also counted in the bell
+not ok 7 - M1: a new chat message is also counted in the bell # TODO confirmed by this test; fix planned for Phase 5
+  ---
+  duration_ms: 4426.227402
+  type: 'test'
+  location: '/home/claude/ds4repo/e2e/messaging.spec.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: 'bell count rose with the message'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/e2e/messaging.spec.mjs:92:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: translation (Ukrainian UI): both directions show original and translation; offline keeps the original
+ok 8 - translation (Ukrainian UI): both directions show original and translation; offline keeps the original
+  ---
+  duration_ms: 5299.943317
+  type: 'test'
+  ...
+# translation requests: 4 (3 before revisiting); offline bubble: "Offline test message 123\\nПереклад недоступний — повторити\\nMon 06:15\\n✓"
+# Subtest: saving progress: save to slot 1, play on, load slot 1 restores the game
+ok 9 - saving progress: save to slot 1, play on, load slot 1 restores the game
+  ---
+  duration_ms: 1213.188221
+  type: 'test'
+  ...
+# saved at t=0, played to t=900, loaded back t=0
+# Subtest: version is shown in the wizard, navigation and Settings
+ok 10 - version is shown in the wizard, navigation and Settings # SKIP new in 4.0 Phase 0
+  ---
+  duration_ms: 0.305658
+  type: 'test'
+  ...
+# Subtest: saves made in 3.4.1 are backed up on first start of the new version and still load
+ok 11 - saves made in 3.4.1 are backed up on first start of the new version and still load # SKIP new in 4.0 Phase 0
+  ---
+  duration_ms: 0.13949
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 1
+# duration_ms 39888.6633

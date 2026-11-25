@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: B1: after a driver quits mid-load and a replacement is hired, the truck moves the load again
+not ok 1 - B1: after a driver quits mid-load and a replacement is hired, the truck moves the load again # TODO confirmed bug, fix planned for Phase 2
+  ---
+  duration_ms: 369.168765
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:26:1'
+  failureType: 'testCodeFailure'
+  error: 'load DS-30008 should progress within 48 h (status at_pu, moved 0 mi)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:36:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: M3: a "typing…" indicator is not restored from a saved game
+not ok 2 - M3: a "typing…" indicator is not restored from a saved game # TODO confirmed bug, fix planned for Phase 2
+  ---
+  duration_ms: 44.415868
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:40:1'
+  failureType: 'testCodeFailure'
+  error: 'no thread is typing after load'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:43:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: B8: loading a save continues with the same random sequence (replays are exact)
+not ok 3 - B8: loading a save continues with the same random sequence (replays are exact) # TODO confirmed bug, fix planned for Phase 2
+  ---
+  duration_ms: 293.694737
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:47:1'
+  failureType: 'testCodeFailure'
+  error: 'the reloaded game diverged from the original after 24 simulated hours'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:53:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B4: the Central Time clock follows daylight saving (no 02:30 on the spring-forward night)
+not ok 4 - B4: the Central Time clock follows daylight saving (no 02:30 on the spring-forward night) # TODO confirmed bug, fix planned for Phase 2
+  ---
+  duration_ms: 0.277594
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:57:1'
+  failureType: 'testCodeFailure'
+  error: 'clock shows "Sun Mar 14 · 02:30"'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:61:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: question does not start a rest: "Are you tired?"
+ok 5 - question does not start a rest: "Are you tired?"
+  ---
+  duration_ms: 39.096296
+  type: 'test'
+  ...
+# Subtest: question does not start a rest: "How are you feeling? Do you need rest?"
+ok 6 - question does not start a rest: "How are you feeling? Do you need rest?"
+  ---
+  duration_ms: 32.63887
+  type: 'test'
+  ...
+# Subtest: question does not start a rest: "Do you need rest?"
+ok 7 - question does not start a rest: "Do you need rest?"
+  ---
+  duration_ms: 33.026885
+  type: 'test'
+  ...
+# Subtest: question does not start a rest: "You ok? Tired?"
+ok 8 - question does not start a rest: "You ok? Tired?"
+  ---
+  duration_ms: 32.218143
+  type: 'test'
+  ...
+# Subtest: question does not start a rest: "Як ти? Чи потрібно відпочити?"
+ok 9 - question does not start a rest: "Як ти? Чи потрібно відпочити?"
+  ---
+  duration_ms: 28.249758
+  type: 'test'
+  ...
+# Subtest: command starts (or attempts) a rest: "Please take your rest now"
+ok 10 - command starts (or attempts) a rest: "Please take your rest now"
+  ---
+  duration_ms: 33.752243
+  type: 'test'
+  ...
+# Subtest: command starts (or attempts) a rest: "Go rest, you earned it"
+ok 11 - command starts (or attempts) a rest: "Go rest, you earned it"
+  ---
+  duration_ms: 32.452104
+  type: 'test'
+  ...
+# Subtest: command starts (or attempts) a rest: "Take a break and get some sleep"
+ok 12 - command starts (or attempts) a rest: "Take a break and get some sleep"
+  ---
+  duration_ms: 28.618525
+  type: 'test'
+  ...
+# Subtest: N1: command starts (or attempts) a rest: "Take your 10-hour break now."
+not ok 13 - N1: command starts (or attempts) a rest: "Take your 10-hour break now." # TODO new finding N1, fix planned for Phase 2
+  ---
+  duration_ms: 29.20002
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:86:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    reply: Will do.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:88:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: N1: command starts (or attempts) a rest: "Start your 10 hour break"
+not ok 14 - N1: command starts (or attempts) a rest: "Start your 10 hour break" # TODO new finding N1, fix planned for Phase 2
+  ---
+  duration_ms: 28.382223
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:86:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    reply: Copy that.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:88:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: known gap: a polite question-form request ("Can you take your break now?") is treated as a question
+ok 15 - known gap: a polite question-form request ("Can you take your break now?") is treated as a question
+  ---
+  duration_ms: 28.382081
+  type: 'test'
+  ...
+# Subtest: B3: "Next event" advances past an already-open problem
+not ok 16 - B3: "Next event" advances past an already-open problem # TODO confirmed bug, fix planned for Phase 2
+  ---
+  duration_ms: 34.300316
+  type: 'test'
+  location: '/home/claude/ds4repo/test/regression.test.mjs:97:1'
+  failureType: 'testCodeFailure'
+  error: 'advanced 5 simulated minutes'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/ds4repo/test/regression.test.mjs:106:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: postMsg counts unread even when an older save has no unread field
+ok 17 - postMsg counts unread even when an older save has no unread field
+  ---
+  duration_ms: 25.079792
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 7
+# duration_ms 1203.395933

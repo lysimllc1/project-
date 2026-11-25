@@ -1,0 +1,97 @@
+TAP version 13
+# Subtest: booking through the Load Board, then Dashboard: Professional, 1366 px
+ok 1 - booking through the Load Board, then Dashboard: Professional, 1366 px
+  ---
+  duration_ms: 5167.936386
+  type: 'test'
+  ...
+# booked DS-30084; map {"mode":"stub","maps":2,"tileUrls":["https://tile.openstreetmap.org/{z}/{x}/{y}.png","https://tile.openstreetmap.org/{z}/{x}/{y}.png"],"markers":54,"circles":216,"polylines":[15,15,15,15,15,14,14],"clears":18,"removed":1}
+# Subtest: booking through the Load Board, then Dashboard: Academy, 1366 px
+ok 2 - booking through the Load Board, then Dashboard: Academy, 1366 px
+  ---
+  duration_ms: 5154.635136
+  type: 'test'
+  ...
+# booked DS-30038; map {"mode":"stub","maps":2,"tileUrls":["https://tile.openstreetmap.org/{z}/{x}/{y}.png","https://tile.openstreetmap.org/{z}/{x}/{y}.png"],"markers":18,"circles":216,"polylines":[],"clears":18,"removed":1}
+# Subtest: booking through the Load Board, then Dashboard: Professional, phone 390 px
+ok 3 - booking through the Load Board, then Dashboard: Professional, phone 390 px
+  ---
+  duration_ms: 4978.119595
+  type: 'test'
+  ...
+# booked DS-30256; map {"mode":"stub","maps":2,"tileUrls":["https://tile.openstreetmap.org/{z}/{x}/{y}.png","https://tile.openstreetmap.org/{z}/{x}/{y}.png"],"markers":54,"circles":216,"polylines":[],"clears":18,"removed":1}
+# Subtest: map code uses window.L, not the bundle-local L
+ok 4 - map code uses window.L, not the bundle-local L
+  ---
+  duration_ms: 508.932332
+  type: 'test'
+  ...
+# Subtest: messages: send to a driver, get a reply, switch threads, history is kept
+ok 5 - messages: send to a driver, get a reply, switch threads, history is kept
+  ---
+  duration_ms: 3693.609119
+  type: 'test'
+  ...
+# driver thread drv:d1 replied; switched to "Linda Park" and back
+# Subtest: unread: a reply that arrives elsewhere raises the Messages badge, opening the thread clears it
+ok 6 - unread: a reply that arrives elsewhere raises the Messages badge, opening the thread clears it
+  ---
+  duration_ms: 5201.222194
+  type: 'test'
+  ...
+# unread total before opening 5, after 4
+# Subtest: M1: a new chat message is also counted in the bell
+not ok 7 - M1: a new chat message is also counted in the bell # TODO confirmed by this test; fix planned for Phase 5
+  ---
+  duration_ms: 6233.816687
+  type: 'test'
+  location: '/tmp/claude-0/-home-claude/c38a1cef-dc91-53ad-91ac-2e77b29d451e/scratchpad/clean/e2e/messaging.spec.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: 'bell count rose with the message'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-claude/c38a1cef-dc91-53ad-91ac-2e77b29d451e/scratchpad/clean/e2e/messaging.spec.mjs:92:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: translation (Ukrainian UI): both directions show original and translation; offline keeps the original
+ok 8 - translation (Ukrainian UI): both directions show original and translation; offline keeps the original
+  ---
+  duration_ms: 4876.542442
+  type: 'test'
+  ...
+# translation requests: 4 (3 before revisiting); offline bubble: "Offline test message 123\\nПереклад недоступний — повторити\\nMon 06:15\\n✓"
+# Subtest: saving progress: save to slot 1, play on, load slot 1 restores the game
+ok 9 - saving progress: save to slot 1, play on, load slot 1 restores the game
+  ---
+  duration_ms: 1003.564352
+  type: 'test'
+  ...
+# saved at t=0, played to t=1080, loaded back t=0
+# Subtest: version is shown in the wizard, navigation and Settings
+ok 10 - version is shown in the wizard, navigation and Settings
+  ---
+  duration_ms: 623.922161
+  type: 'test'
+  ...
+# DispatchSim 4.0 Pro · v4.0.0-alpha.0 · Phase 0 preview · build 4884e7b 2026-11-25
+# Subtest: saves made in 3.4.1 are backed up on first start of the new version and still load
+ok 11 - saves made in 3.4.1 are backed up on first start of the new version and still load
+  ---
+  duration_ms: 1293.889038
+  type: 'test'
+  ...
+# backup {"ok":true,"id":"1795637131043-before-4.0.0-alpha.0","slots":2}; downloaded dispatchsim-all-saves-2026-11-25.json with 4 keys
+1..11
+# tests 11
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 1
+# duration_ms 39320.985064
