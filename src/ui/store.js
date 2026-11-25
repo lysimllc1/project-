@@ -50,7 +50,7 @@ async function processReplies() {
     let text = reply, ai = false;
     if (AI.mode === 'claude') { const phr = await aiPhrase(S, th, p.text, reply, facts); if (phr) { text = phr; ai = true; } }
     th.typing = false;
-    postMsg(S, th.id, 'them', text, { ai, scripted: !ai });
+    if (p.S === S) postMsg(S, th.id, 'them', text, { ai, scripted: !ai });
   } catch (e) { console.error(e); th.typing = false; }
   busy = false; emit();
 }

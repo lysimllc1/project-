@@ -14,10 +14,13 @@ import { Finances } from './pages/Finances.jsx';
 import { Academy } from './pages/Academy.jsx';
 import { Career, Reports, Coach } from './pages/Career.jsx';
 import { Events, EventModal, Wizard, EndScreen, Settings } from './pages/System.jsx';
+import { DSRealMap } from './v341/atlas.js';
+import { DSBoundary } from './v341/boundary.js';
+import { DSLocalized } from './v341/localize.js';
 const { useState, useEffect, useRef } = React;
 
 const NAV = [['dashboard', 'nav.dashboard', '◧'], ['loads', 'nav.loads', '☰'], ['trucks', 'nav.trucks', '⛟'], ['drivers', 'nav.drivers', '☺'], ['map', 'nav.map', '⌖'], ['messages', 'nav.messages', '✉'], ['events', 'eventsTab', '⚠'], ['documents', 'nav.documents', '▤'], ['finances', 'nav.finances', '$'], ['academy', 'nav.academy', '✎'], ['coach', 'nav.coach', '✦'], ['career', 'nav.career', '↗'], ['reports', 'nav.reports', '▥'], ['settings', 'nav.settings', '⚙']];
-const PAGES = { dashboard: Dashboard, loads: LoadBoard, trucks: Trucks, drivers: Drivers, map: MapView, messages: Messages, events: Events, documents: Documents, finances: Finances, academy: Academy, coach: Coach, career: Career, reports: Reports, settings: Settings };
+const PAGES = { dashboard: Dashboard, loads: LoadBoard, trucks: Trucks, drivers: Drivers, map: DSRealMap, offlineMap: MapView, messages: Messages, events: Events, documents: Documents, finances: Finances, academy: Academy, coach: Coach, career: Career, reports: Reports, settings: Settings };
 const MOBILE = ['dashboard', 'loads', 'map', 'messages'];
 
 export function App() {
@@ -47,7 +50,7 @@ export function App() {
         </div>
       </header>
       {S.ui.tab !== 'dashboard' && S.cfg.mode === 'academy' && <HintBar />}
-      <main className="content" id="main"><Page onNew={() => setWiz(true)} /></main>
+      <main className="content" id="main"><DSBoundary key={S.ui.tab}><Page onNew={() => setWiz(true)} /></DSBoundary></main>
     </div>
     <nav className="bottom-nav" aria-label="Main (mobile)">{NAV.filter(n => MOBILE.includes(n[0])).map(n => navBtn(n, 'bn'))}<button className={cx('bn', more && 'on')} onClick={() => setMore(m => !m)}><span className="ic">⋯</span><span className="lbl">{t('more')}</span>{NAV.filter(n => !MOBILE.includes(n[0])).some(n => badge(n[0])) ? <span className="badge dot" /> : null}</button></nav>
     {more && <div className="sheet" onClick={() => setMore(false)}><div className="sheet-b" onClick={e => e.stopPropagation()}>{NAV.filter(n => !MOBILE.includes(n[0])).map(n => navBtn(n, 'sheet-i'))}</div></div>}
@@ -67,7 +70,7 @@ function Notifs({ onClose }) {
   const open = n => { act(s => { const x = s.notifs.find(y => y.id === n.id); if (x) x.read = true; }); if (n.link) { const L = n.link; go(L.tab, L.tab === 'messages' ? { openThread: L.id } : L.tab === 'loads' ? { load: L.id } : L.tab === 'trucks' ? { truck: L.id } : L.tab === 'drivers' ? { driver: L.id } : L.tab === 'reports' ? { report: L.id } : L.tab === 'events' && L.id ? { event: L.id } : {}); } onClose(); };
   return <div className="notifs" role="dialog" aria-label={t('notifications')}><header className="row between"><b>{t('notifications')}</b><div className="row gap"><button className="lnk" onClick={() => act(s => s.notifs.forEach(n => { n.read = true; }))}>Mark all read</button><button className="x" onClick={onClose} aria-label={t('close')}>✕</button></div></header>
     <div className="kind-f">{['all', 'critical', 'urgent', 'important', 'normal', 'info'].map(p => <button key={p} className={f === p ? 'on' : ''} onClick={() => setF(p)}>{p}</button>)}</div>
-    <ul>{list.map(n => <li key={n.id} className={cx('pri-' + n.pri, !n.read && 'unread')}><button onClick={() => open(n)}><span className={'pdot2 ' + n.pri} /><span className="grow">{n.text}<span className="sub">{fmtClock(n.t)}</span></span></button></li>)}</ul></div>;
+    <ul>{list.map(n => <li key={n.id} className={cx('pri-' + n.pri, !n.read && 'unread')}><button onClick={() => open(n)}><span className={'pdot2 ' + n.pri} /><span className="grow"><DSLocalized text={n.text} /><span className="sub">{fmtClock(n.t)}</span></span></button></li>)}</ul></div>;
 }
 function Toasts() { useVer(); return <div className="toasts" aria-live="polite">{toasts.map(x => <div key={x.id} className={'toast ' + x.kind}>{x.text}</div>)}</div>; }
 

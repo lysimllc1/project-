@@ -7,12 +7,14 @@ import { unreadTotal, driverOf, firstName } from '../../engine/core.js';
 import { terminationRisk, position } from '../../engine/career.js';
 import { hosLeft } from '../../engine/hos.js';
 import { Tutorial } from './Academy.jsx';
+import { DSRealMap } from '../v341/atlas.js';
+import { DSBoundary } from '../v341/boundary.js';
 
 export function Dashboard() {
   const S = getS(), m = metrics(S), c = fleetCounts(S), risk = terminationRisk(S);
   const urgent = S.notifs.filter(n => ['urgent', 'critical'].includes(n.pri) && !n.read).slice(0, 6);
   const up = upcoming(S);
-  return <div className="page dash">
+  return <div className="page dash"><DSBoundary><DSRealMap compact /></DSBoundary>
     {S.cfg.mode === 'academy' && <Tutorial />}
     <div className="dash-head">
       <div><div className="eyebrow">{t('simTime')}</div><div className="big-clock num">{fmtClock(S.t)} CT</div></div>

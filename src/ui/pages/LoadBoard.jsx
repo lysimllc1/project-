@@ -9,6 +9,7 @@ import { fmtWindow, fmtLocal, dayIndex, fmtDate, hrs, DAYS } from '../../engine/
 import { negotiate, acceptCounter, bookLoad, cancelBooked, reassign } from '../../engine/sim.js';
 import { brokerThread, driverOf, firstName } from '../../engine/core.js';
 import { PHRASES } from '../../data/academy.js';
+import { DSMentor } from '../v341/mentor.js';
 const { useState, useMemo } = React;
 
 const F0 = { o: '', d: '', st: '', radius: 0, day: '', dday: '', minRate: '', minRpm: 0, maxDh: 0, eq: '', maxWt: 0, minCredit: 0, minProfit: '', compat: true, sort: 'profit' };
@@ -50,7 +51,7 @@ export function LoadBoard() {
   const days = [0, 1, 2, 3, 4].map(i => [String(i), (i === 0 ? 'Today · ' : i === 1 ? 'Tomorrow · ' : '') + dayLabel(i)]);
   const booked = Object.values(S.loads).filter(L => ['booked', 'enroute_pu', 'at_pu', 'enroute_del', 'at_del'].includes(L.st) || L.unassigned);
   return <div className={cx('page lb', sel && 'with-side')}>
-    <div className="lb-main">
+    <div className="lb-main"><DSMentor rows={rows} tr={tr} open={open} />
       <div className="lb-top">
         <h1>{t('nav.loads')} <span className="sub">{rows.length} / {Object.values(S.loads).filter(l => l.st === 'posted').length} {t('loads')}</span></h1>
         <div className="row gap wrap">

@@ -37,7 +37,7 @@ export function Modal({ title, onClose, children, wide, footer }) {
 export function Confirm({ title, body, onYes, onNo, yes }) { return <Modal title={title} onClose={onNo} footer={<><Btn onClick={onNo}>{t('cancel')}</Btn><Btn kind="pri" onClick={onYes}>{yes || t('confirm')}</Btn></>}><p>{body}</p></Modal>; }
 
 export function Field({ label, children, hint }) { return <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>; }
-export const go = (tab, extra = {}) => act(S => { S.ui.tab = tab; Object.assign(S.ui, extra); if (tab === 'messages' && S.ui.openThread && S.threads[S.ui.openThread]) S.threads[S.ui.openThread].unread = 0; try { history.replaceState(null, '', '#' + tab); } catch { } });
+export const go = (tab, extra = {}) => act(S => { S.ui.tab = tab; if (tab === 'messages' && !Object.prototype.hasOwnProperty.call(extra, 'openThread')) S.ui.openThread = null; Object.assign(S.ui, extra); if (tab === 'messages' && S.ui.openThread && S.threads[S.ui.openThread]) S.threads[S.ui.openThread].unread = 0; try { history.replaceState(null, '', '#' + tab); } catch { } });
 
 export const statusTone = st => ({ idle: 'n', driving: 'blue', at_pu: 'amber', at_del: 'amber', break: 'muted', rest: 'muted', no_driver: 'crit' }[st] || 'n');
 export function TruckStatus({ tr }) {

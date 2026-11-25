@@ -47,8 +47,8 @@ export function postMsg(S, threadId, from, text, extra = {}) {
   const th = S.threads[threadId]; if (!th) return null;
   const m = { id: uid('m'), t: S.t, from, text, ...extra };
   th.msgs.push(m); if (th.msgs.length > 300) th.msgs.splice(0, th.msgs.length - 300);
-  if (from === 'them' && !(S.ui.tab === 'messages' && S.ui.openThread === threadId)) th.unread++;
-  th.last = S.t;
+  if (from === 'them' && !(S.ui.tab === 'messages' && S.ui.openThread === threadId)) th.unread = (th.unread || 0) + 1;
+  th.last = S.t; th.lastActivity = Date.now();
   return m;
 }
 export const unreadTotal = S => Object.values(S.threads).reduce((a, th) => a + (th.unread || 0), 0);

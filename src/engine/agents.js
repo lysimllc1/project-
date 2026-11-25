@@ -95,7 +95,11 @@ function driverBrain(S, th, q, api, f) {
   if (RX.polite.test(q) && (!d.lastPraise || S.t - d.lastPraise > 180)) { d.lastPraise = S.t; polite = true; relChange(S, d, { rel: 2, mood: 2, trust: 1 }, 'Respectful communication', 'pos'); }
   // Pending assignment the driver refused: persuasion
   if (d.refused && RX.bonus.test(q)) { const amt = money$(q) || 100; const ok = api.acceptAssignment(d, amt); f.assignment = ok ? 'accepted with bonus' : 'still refused'; return ok ? say(`Alright, for an extra $${amt} I'll take it. Thanks.`, `With the $${amt} bonus, I'll run it.`, `Fine. $${amt} extra and I'll do it.`, 'OK.') : say('Sorry, it\'s not about the money.', 'No, my answer stands.', 'Still no.', 'No.'); }
-  if (RX.rest.test(q)) { const r = api.startRest(d); f.rest = r; return r.ok ? say('Thank you! Shutting down now. I\'ll be fresh in 10.', 'Copy. Starting my 10-hour break.', 'Finally. Going to sleep.', 'Going off duty.') : say(r.msg, r.msg, r.msg, r.msg); }
+  if ((RX.rest.test(q) || RX.feel.test(q)) && (/\?|\b(do you|are you|how|can you|would you|need rest)\b/i.test(q) || /як ти|чи потрібно|чи треба|відпочинок\?/i.test(q))) {
+    const l = hosLeft(d.hos, S.t), n = Math.max(0, Math.min(l.drive, l.window, l.cycle, l.breakIn)).toFixed(1);
+    return (d.stats.fatigue >= 75 || !canDrive(d.hos, S.t) ? 'I need a break before driving further.' : 'I am feeling fine.') + ' Available driving before the next limit: ' + n + ' hours.';
+  }
+  if (RX.rest.test(q) && /^(?:please\s+)?(?:take|start|go|stop|park|shut|get|rest|sleep)\b/i.test(q)) { const r = api.startRest(d); f.rest = r; return r.ok ? say('Thank you! Shutting down now. I\'ll be fresh in 10.', 'Copy. Starting my 10-hour break.', 'Finally. Going to sleep.', 'Going off duty.') : say(r.msg, r.msg, r.msg, r.msg); }
   if (RX.drive.test(q)) {
     const left = hosLeft(d.hos, S.t);
     if (!canDrive(d.hos, S.t)) { relChange(S, d, { trust: -3 }, 'Dispatcher asked to drive with no legal hours left', 'neg'); record(S, { type: 'unrealistic', drv: d.id, why: 'Asked to drive with no hours' }); f.refusedIllegal = true; return say(`I can't. I'm out of hours: legally I have to take my break first.`, `Negative. My clock is out (${left.drive.toFixed(1)}h drive left). I'm not running illegal.`, 'Not happening. I\'m out of hours and I\'m not losing my CDL for you.', 'Out of hours. No.'); }

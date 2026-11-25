@@ -9,6 +9,7 @@ import { HOS_RULES } from '../../engine/hos.js';
 import { fmtCT, hrs } from '../../engine/time.js';
 import { driverOf, truckOf, firstName } from '../../engine/core.js';
 import { ReportView, Interview } from './Career.jsx';
+import { V2AISettings } from '../v341/aisettings.js';
 const { useState, useEffect } = React;
 
 const learning = S => ['academy', 'junior', 'sandbox'].includes(S.cfg.mode) || S.cfg.hints;
@@ -41,13 +42,13 @@ export function Wizard({ onStart, canCancel, onCancel }) {
   const [o, setO] = useState({ name: '', companyId: 'gpf', mode: 'academy', difficulty: null, hints: null, lang: getLang(), trucks: 2, budget: 60000, eventFreq: 1, unlimited: false, termination: false, month: '' });
   const u = (k, v) => setO(x => ({ ...x, [k]: v })); const M = MODES[o.mode];
   useEffect(() => { setLang(o.lang); emit(); }, [o.lang]);
-  const desc = { academy: 'Step-by-step tutorial, unlimited hints, friendly drivers, simple market, no firing, undo mistakes.', junior: 'One truck, optional hints, simple market, friendly manager, performance reviews and warnings.', professional: 'Three trucks, realistic market, no hints, strict appointments, real targets. You can be fired.', hardcore: 'Five trucks, frequent overlapping problems, tough brokers and managers, no hints. You can be fired.', sandbox: 'Your rules: trucks, budget, difficulty, event frequency, unlimited money, optional firing.', exam: '48 simulated hours, two trucks, no hints or coach. Graded report at the end.' };
+  const desc = { academy: getLang() === 'uk' ? "Покрокове навчання, необмежені підказки, дружні водії, простий ринок, без звільнення, скасування помилок." : "Step-by-step tutorial, unlimited hints, friendly drivers, simple market, no firing, undo mistakes.", junior: getLang() === 'uk' ? "Одна вантажівка, підказки за бажанням, простий ринок, дружній менеджер, оцінки та попередження." : "One truck, optional hints, simple market, friendly manager, performance reviews and warnings.", professional: getLang() === 'uk' ? "Три вантажівки, реалістичний ринок, без підказок, суворі терміни та цілі. Можливе звільнення." : "Three trucks, realistic market, no hints, strict appointments, real targets. You can be fired.", hardcore: getLang() === 'uk' ? "П’ять вантажівок, одночасні проблеми, вимогливі брокери й менеджери, без підказок. Можливе звільнення." : "Five trucks, frequent overlapping problems, tough brokers and managers, no hints. You can be fired.", sandbox: getLang() === 'uk' ? "Твої правила: вантажівки, бюджет, складність, частота подій, необмежені гроші та звільнення за бажанням." : "Your rules: trucks, budget, difficulty, event frequency, unlimited money, optional firing.", exam: getLang() === 'uk' ? "48 ігрових годин, дві вантажівки, без підказок. Підсумкова оцінка." : "48 simulated hours, two trucks, no hints or coach. Graded report at the end." };
   return <div className="wizard"><div className="wiz-card">
     <div className="brand"><span className="logo">▲</span><div><h1>DispatchSim</h1><div className="sub">{t('tagline')}</div></div></div>
     <div className="wiz-grid">
       <Field label={t('language')}><select value={o.lang} onChange={e => u('lang', e.target.value)}>{LANGS.map(l => <option key={l.id} value={l.id}>{l.native} ({l.name}) · {coverage(l.id)}%</option>)}</select></Field>
-      <Field label="Your name"><input value={o.name} onChange={e => u('name', e.target.value)} placeholder="Dispatcher" maxLength={30} /></Field>
-      <Field label={t('company')}><select value={o.companyId} onChange={e => u('companyId', e.target.value)}>{COMPANIES.filter(c => c.id !== 'own').map(c => <option key={c.id} value={c.id}>{c.name} · {c.mgr.style} manager</option>)}</select><small>{COMPANIES.find(c => c.id === o.companyId)?.blurb}</small></Field>
+      <Field label={getLang() === 'uk' ? 'Твоє ім’я' : 'Your name'}><input value={o.name} onChange={e => u('name', e.target.value)} placeholder="Dispatcher" maxLength={30} /></Field>
+      <Field label={t('company')}><select value={o.companyId} onChange={e => u('companyId', e.target.value)}>{COMPANIES.filter(c => c.id !== 'own').map(c => <option key={c.id} value={c.id}>{c.name} · {getLang() === 'uk' ? { direct: "прямолінійний", demanding: "вимогливий", supportive: "доброзичливий", analytical: "аналітичний" }[c.mgr.style] || c.mgr.style : c.mgr.style}{getLang() === 'uk' ? ' менеджер' : ' manager'}</option>)}</select><small>{COMPANIES.find(c => c.id === o.companyId)?.blurb}</small></Field>
     </div>
     <h3>{t('mode')}</h3>
     <div className="modes">{Object.keys(MODES).map(m => <button key={m} className={cx('mode', o.mode === m && 'on')} onClick={() => u('mode', m)}><b>{t('m.' + m)}</b><span>{desc[m]}</span></button>)}</div>
@@ -88,7 +89,7 @@ export function Settings({ onNew }) {
   const cost = (k, v) => act(s => { s.cfg.costs[k] = v; });
   useEffect(() => { if (cloud.ready) Promise.all([1, 2].map(i => cloudMeta('c' + i).catch(() => null))).then(r => setCm({ c1: r[0], c2: r[1] })); }, [cloud.ready]);
   const slots = ['1', '2', '3'];
-  return <div className="page settings"><h1>{t('nav.settings')}</h1>
+  return <div className="page settings"><h1>{t('nav.settings')}</h1><V2AISettings />
     <div className="g2">
       <Card title={t('language')}>
         <Field label={t('language')}><select value={c.lang} onChange={e => set('lang', e.target.value)}>{LANGS.map(l => <option key={l.id} value={l.id}>{l.native} ({l.name})</option>)}</select></Field>
@@ -112,7 +113,7 @@ export function Settings({ onNew }) {
     <div className="g2">
       <Card title={t('aiProvider')}>
         <label className="chk"><input type="radio" name="ai" checked={c.ai === 'offline'} onChange={() => set('ai', 'offline')} /> {t('offline')}</label>
-        <label className="chk"><input type="radio" name="ai" disabled={!AI.sample} checked={c.ai === 'claude'} onChange={() => set('ai', 'claude')} /> {t('claude')} {!AI.sample && <span className="sub">(not available in this view)</span>}</label>
+        <label className="chk"><input type="radio" name="ai" disabled={!AI.sample} checked={c.ai === 'claude'} onChange={() => set('ai', 'claude')} /> {getLang() === 'uk' ? 'AI через сервер' : 'AI via server'} {!AI.sample && <span className="sub">(not available in this view)</span>}</label>
         <p className="sub">In both modes the simulation engine decides every outcome (rates, bookings, appointments, payments, repairs). Claude mode only writes the characters' wording and the coach's answers, using your own Claude account with your consent. No API keys are stored in this page. A custom server-side AI provider can be added later through the same agent interface.</p>
         {AI.lastError && <p className="neg sub">Last AI error: {AI.lastError}. Falling back to offline replies.</p>}
       </Card>
