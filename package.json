@@ -1,0 +1,21 @@
+{
+  "name": "dispatchsim",
+  "version": "4.0.0-alpha.0",
+  "private": true,
+  "description": "DispatchSim 4.0 Pro — US truck dispatcher career simulator (Phase 0: frozen 3.4.1 baseline in source form)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "verify:port": "node tools/compare-bundles.mjs legacy/3.4.1/DispatchSim-3.4.1.html dist/DispatchSim.html || true",
+    "test:engine": "node --test test/regression.test.mjs && node test/engine.test.js > /dev/null && node test/career.test.js > /dev/null && node test/i18n.test.js > /dev/null && node test/stall.test.js > /dev/null",
+    "test:e2e": "node --test --test-concurrency=1 e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs",
+    "test:e2e:legacy": "DS_TARGET=legacy/3.4.1/DispatchSim-3.4.1.html npm run test:e2e",
+    "test": "npm run build && npm run test:engine && npm run test:e2e"
+  },
+  "devDependencies": {
+    "acorn": "8.18.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,65 @@
+# Phase 0 CI: build, port check, engine tests and browser tests on every push to the 4.0 branches.
+# Nothing here deploys. Production (the 3.4.1 release) is never touched by this workflow.
+name: ci
+on:
+  push:
+    branches: [develop-4.0, 'phase-*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: ${{ matrix.browser }} · map ${{ matrix.leaflet }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        leaflet: [real]
+        include:
+          - { browser: chromium, leaflet: blocked }
+          - { browser: chromium, leaflet: stub }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Port check against the frozen 3.4.1 file (informational)
+        run: node tools/compare-bundles.mjs legacy/3.4.1/DispatchSim-3.4.1.html dist/DispatchSim.html || true
+      - name: Engine tests
+        if: matrix.browser == 'chromium' && matrix.leaflet == 'real'
+        run: npm run test:engine
+      - name: Browser tests (new build)
+        env: { DS_BROWSER: '${{ matrix.browser }}', DS_LEAFLET: '${{ matrix.leaflet }}' }
+        run: node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=e2e-${{ matrix.browser }}-${{ matrix.leaflet }}.tap e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
+      - name: Same browser tests against the frozen 3.4.1 file (characterization)
+        if: matrix.browser == 'chromium'
+        env: { DS_BROWSER: chromium, DS_LEAFLET: '${{ matrix.leaflet }}', DS_TARGET: legacy/3.4.1/DispatchSim-3.4.1.html }
+        run: node --test --test-concurrency=1 e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.browser }}-${{ matrix.leaflet }}
+          path: |
+            e2e-*.tap
+            dist/DispatchSim.html
+
+  windows-edge:
+    name: Microsoft Edge on Windows · map real
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install msedge || echo "Edge is preinstalled on windows-latest"
+      - run: node tools/build.mjs
+      - name: Browser tests in Edge, opening the file from disk like players do
+        env: { DS_BROWSER: msedge, DS_LEAFLET: real }
+        run: node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=e2e-msedge.tap e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-msedge-windows, path: e2e-msedge.tap }

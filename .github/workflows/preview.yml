@@ -1,0 +1,48 @@
+# Preview deployment of the 4.0 development branch. It is OFF until you set the repository variable
+# PREVIEW_TARGET (Settings → Secrets and variables → Actions → Variables). See docs/GITHUB_SETUP.md.
+#   PREVIEW_TARGET = gh-pages-subfolder  → publishes to the gh-pages branch under /preview/ only
+#                                           (use only if your Pages site already deploys from gh-pages)
+#   PREVIEW_TARGET = separate-repo        → publishes to another repository's Pages site
+#                                           (needs secret PREVIEW_DEPLOY_KEY and variable PREVIEW_REPO)
+# In both modes the files of the stable site are never overwritten or deleted (keep_files: true,
+# and the subfolder mode writes only inside /preview/).
+name: preview
+on:
+  push:
+    branches: [develop-4.0]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: preview, cancel-in-progress: true }
+jobs:
+  deploy:
+    if: vars.PREVIEW_TARGET == 'gh-pages-subfolder' || vars.PREVIEW_TARGET == 'separate-repo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Gate — engine and browser tests must pass before anything is published
+        run: npm run test:engine && npm run test:e2e
+      - name: Publish to /preview/ on gh-pages (stable files untouched)
+        if: vars.PREVIEW_TARGET == 'gh-pages-subfolder'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: dist
+          destination_dir: preview
+          keep_files: true
+          commit_message: "preview: ${{ github.sha }}"
+      - name: Publish to a separate preview repository
+        if: vars.PREVIEW_TARGET == 'separate-repo'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          deploy_key: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          external_repository: ${{ vars.PREVIEW_REPO }}
+          publish_branch: gh-pages
+          publish_dir: dist
+          keep_files: true
+          commit_message: "preview from ${{ github.repository }}@${{ github.sha }}"
