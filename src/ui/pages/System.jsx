@@ -10,6 +10,8 @@ import { fmtCT, hrs } from '../../engine/time.js';
 import { driverOf, truckOf, firstName } from '../../engine/core.js';
 import { ReportView, Interview } from './Career.jsx';
 import { V2AISettings } from '../v341/aisettings.js';
+import { SaveBackups } from '../SaveBackups.jsx';
+import { versionLabel } from '../../version.js';
 const { useState, useEffect } = React;
 
 const learning = S => ['academy', 'junior', 'sandbox'].includes(S.cfg.mode) || S.cfg.hints;
@@ -44,7 +46,7 @@ export function Wizard({ onStart, canCancel, onCancel }) {
   useEffect(() => { setLang(o.lang); emit(); }, [o.lang]);
   const desc = { academy: getLang() === 'uk' ? "Покрокове навчання, необмежені підказки, дружні водії, простий ринок, без звільнення, скасування помилок." : "Step-by-step tutorial, unlimited hints, friendly drivers, simple market, no firing, undo mistakes.", junior: getLang() === 'uk' ? "Одна вантажівка, підказки за бажанням, простий ринок, дружній менеджер, оцінки та попередження." : "One truck, optional hints, simple market, friendly manager, performance reviews and warnings.", professional: getLang() === 'uk' ? "Три вантажівки, реалістичний ринок, без підказок, суворі терміни та цілі. Можливе звільнення." : "Three trucks, realistic market, no hints, strict appointments, real targets. You can be fired.", hardcore: getLang() === 'uk' ? "П’ять вантажівок, одночасні проблеми, вимогливі брокери й менеджери, без підказок. Можливе звільнення." : "Five trucks, frequent overlapping problems, tough brokers and managers, no hints. You can be fired.", sandbox: getLang() === 'uk' ? "Твої правила: вантажівки, бюджет, складність, частота подій, необмежені гроші та звільнення за бажанням." : "Your rules: trucks, budget, difficulty, event frequency, unlimited money, optional firing.", exam: getLang() === 'uk' ? "48 ігрових годин, дві вантажівки, без підказок. Підсумкова оцінка." : "48 simulated hours, two trucks, no hints or coach. Graded report at the end." };
   return <div className="wizard"><div className="wiz-card">
-    <div className="brand"><span className="logo">▲</span><div><h1>DispatchSim</h1><div className="sub">{t('tagline')}</div></div></div>
+    <div className="brand"><span className="logo">▲</span><div><h1>DispatchSim</h1><div className="sub">{t('tagline')}</div><div className="sub ds-ver" data-testid="wizard-version">{versionLabel()}</div></div></div>
     <div className="wiz-grid">
       <Field label={t('language')}><select value={o.lang} onChange={e => u('lang', e.target.value)}>{LANGS.map(l => <option key={l.id} value={l.id}>{l.native} ({l.name}) · {coverage(l.id)}%</option>)}</select></Field>
       <Field label={getLang() === 'uk' ? 'Твоє ім’я' : 'Your name'}><input value={o.name} onChange={e => u('name', e.target.value)} placeholder="Dispatcher" maxLength={30} /></Field>
@@ -137,6 +139,7 @@ export function Settings({ onNew }) {
       <details><summary>Import from text</summary><textarea className="mono exp" value={imp} onChange={e => setImp(e.target.value)} placeholder="Paste save JSON" /><Btn disabled={!imp} onClick={() => { try { importSave(imp); toast('Save imported.', 'good'); } catch (er) { toast(er.message, 'warn'); } }}>{t('import')}</Btn></details>
       <div className="row gap" style={{ marginTop: 12 }}><Btn kind="danger" onClick={() => setConf(true)}>{t('newCareer')}</Btn></div>
     </Card>
+    <SaveBackups />
     <Card title="About the rules"><p className="sub">HOS: {HOS_RULES.source}. Maps are simplified offline approximations; distances and tolls are estimates. Prepared for future integrations (server AI, routing APIs, accounts) without requiring paid services.</p></Card>
     {conf && <Confirm title={t('resetTitle')} body={t('resetBody')} onNo={() => setConf(false)} onYes={() => { setConf(false); onNew(); }} />}
   </div>;

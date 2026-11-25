@@ -17,6 +17,7 @@ import { Events, EventModal, Wizard, EndScreen, Settings } from './pages/System.
 import { DSRealMap } from './v341/atlas.js';
 import { DSBoundary } from './v341/boundary.js';
 import { DSLocalized } from './v341/localize.js';
+import { APP_VERSION } from '../version.js';
 const { useState, useEffect, useRef } = React;
 
 const NAV = [['dashboard', 'nav.dashboard', '◧'], ['loads', 'nav.loads', '☰'], ['trucks', 'nav.trucks', '⛟'], ['drivers', 'nav.drivers', '☺'], ['map', 'nav.map', '⌖'], ['messages', 'nav.messages', '✉'], ['events', 'eventsTab', '⚠'], ['documents', 'nav.documents', '▤'], ['finances', 'nav.finances', '$'], ['academy', 'nav.academy', '✎'], ['coach', 'nav.coach', '✦'], ['career', 'nav.career', '↗'], ['reports', 'nav.reports', '▥'], ['settings', 'nav.settings', '⚙']];
@@ -34,7 +35,7 @@ export function App() {
   const badge = k => k === 'messages' ? unread : k === 'events' ? S.events.active.length : k === 'documents' ? S.docs.filter(d => d.status === 'pending').length : 0;
   const navBtn = ([k, l, ic], cls) => <button key={k} className={cx(cls, S.ui.tab === k && 'on')} onClick={() => { go(k); setMore(false); }} aria-current={S.ui.tab === k ? 'page' : undefined}><span className="ic" aria-hidden="true">{ic}</span><span className="lbl">{t(l)}</span>{badge(k) ? <span className="badge">{badge(k)}</span> : null}</button>;
   return <div className={cx('app', 'ts-' + S.cfg.textSize)}>
-    <nav className="side-nav" aria-label="Main"><div className="brand"><span className="logo">▲</span><b>DispatchSim</b></div>{NAV.map(n => navBtn(n, 'nav-i'))}<div className="nav-foot sub">{t('m.' + S.cfg.mode)} · {S.player.name}</div></nav>
+    <nav className="side-nav" aria-label="Main"><div className="brand"><span className="logo">▲</span><b>DispatchSim</b></div>{NAV.map(n => navBtn(n, 'nav-i'))}<div className="nav-foot sub">{t('m.' + S.cfg.mode)} · {S.player.name}<div className="ds-ver" data-testid="nav-version" title="DispatchSim 4.0 Pro, Phase 0 preview">v{APP_VERSION}</div></div></nav>
     <div className="main">
       <header className="topbar">
         <div className="clock"><b className="num mono">{fmtClock(S.t)}</b><span className="sub">CT</span></div>

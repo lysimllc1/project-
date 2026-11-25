@@ -15,9 +15,13 @@ const esbuild = process.env.ESBUILD
   || 'esbuild';
 
 mkdirSync(join(root, 'dist'), { recursive: true });
+// Build id shown in the interface: short git commit (+ "-dirty" with uncommitted changes) and UTC date.
+let commit = 'nogit';
+try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim(); if (execFileSync('git', ['status', '--porcelain', '--', 'src'], { cwd: root }).toString().trim()) commit += '-dirty'; } catch { }
+const buildId = process.env.DS_BUILD_ID || `${commit} ${new Date().toISOString().slice(0, 10)}`;
 execFileSync(esbuild, ['src/ui/main.jsx', '--bundle', '--format=iife', '--target=es2020',
   '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
-  '--minify-whitespace', '--minify-syntax', '--outfile=dist/app.js', '--log-level=warning'], { cwd: root, stdio: 'inherit' });
+  '--minify-whitespace', '--minify-syntax', '--outfile=dist/app.js', '--log-level=warning', `--define:__DS_BUILD__=${JSON.stringify(buildId)}`], { cwd: root, stdio: 'inherit' });
 
 const app = r('dist/app.js');
 if (app.includes('</script')) throw new Error('bundle contains </script and cannot be inlined');
@@ -35,7 +39,7 @@ const tag = '<script src="app.js"></script>';
 if (!page.includes(tag)) throw new Error('app.js script tag not found');
 page = page.replace(tag, () => '<script>' + app + '\n</script>');
 
-const html = skeleton + page.replace(/\n$/, '') + r('src/styles/v341-tail.html') + '</body></html>';
+const html = skeleton + page.replace(/\n$/, '') + r('src/styles/v341-tail.html') + '<style>' + r('src/styles/phase0.css').trim() + '</style>' + '</body></html>';
 writeFileSync(join(root, 'dist/DispatchSim.html'), html);
 writeFileSync(join(root, 'dist/index.html'), html);
 for (const f of ['manifest.json', 'icon.svg']) if (existsSync(join(root, 'src', f))) copyFileSync(join(root, 'src', f), join(root, 'dist', f));
