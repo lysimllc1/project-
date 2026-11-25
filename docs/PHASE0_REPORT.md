@@ -1,7 +1,8 @@
 # Phase 0 report — freeze 3.4.1, port it into source, pin behaviour with tests
 
 Branch `develop-4.0` · version 4.0.0-alpha.0 (Phase 0 preview) · baseline tag `baseline-3.4.1`
-Stable release for players is unchanged: `legacy/3.4.1/DispatchSim-3.4.1.html` (SHA-256 in `legacy/3.4.1/SHA256SUMS`).
+Baseline: `legacy/3.4.1/DispatchSim-3.4.1.html` (SHA-256 in `legacy/3.4.1/SHA256SUMS`).
+Production (`index.html` on `main`) is a different, older build (3.3 + early translation layer), untouched; see `docs/PRODUCTION.md`.
 
 ## 1. What changed
 

@@ -1,5 +1,5 @@
 # Phase 0 CI: build, port check, engine tests and browser tests on every push to the 4.0 branches.
-# Nothing here deploys. Production (the 3.4.1 release) is never touched by this workflow.
+# Nothing here deploys and nothing here writes to the repository. Production (index.html on main) is never touched.
 name: ci
 on:
   push:
@@ -7,7 +7,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  production-guard:
+    name: production file unchanged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sha256sum -c PRODUCTION_SHA256SUMS
+      - run: cd legacy/3.4.1 && sha256sum -c SHA256SUMS
+
   linux:
     name: ${{ matrix.browser }} · map ${{ matrix.leaflet }}
     runs-on: ubuntu-latest
@@ -30,20 +41,26 @@ jobs:
         run: node tools/compare-bundles.mjs legacy/3.4.1/DispatchSim-3.4.1.html dist/DispatchSim.html || true
       - name: Engine tests
         if: matrix.browser == 'chromium' && matrix.leaflet == 'real'
-        run: npm run test:engine
+        run: node --test --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=engine.tap test/regression.test.mjs && node test/engine.test.js > /dev/null && node test/career.test.js > /dev/null && node test/i18n.test.js > /dev/null && node test/stall.test.js > /dev/null
       - name: Browser tests (new build)
-        env: { DS_BROWSER: '${{ matrix.browser }}', DS_LEAFLET: '${{ matrix.leaflet }}' }
+        env: { DS_BROWSER: '${{ matrix.browser }}', DS_LEAFLET: '${{ matrix.leaflet }}', DS_SHOTS: screenshots }
         run: node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=e2e-${{ matrix.browser }}-${{ matrix.leaflet }}.tap e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
       - name: Same browser tests against the frozen 3.4.1 file (characterization)
         if: matrix.browser == 'chromium'
         env: { DS_BROWSER: chromium, DS_LEAFLET: '${{ matrix.leaflet }}', DS_TARGET: legacy/3.4.1/DispatchSim-3.4.1.html }
-        run: node --test --test-concurrency=1 e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
+        run: node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=e2e-legacy341-${{ matrix.leaflet }}.tap e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
+      - name: Same browser tests against the production index.html (characterization, informational)
+        if: matrix.browser == 'chromium'
+        continue-on-error: true
+        env: { DS_BROWSER: chromium, DS_LEAFLET: '${{ matrix.leaflet }}', DS_TARGET: index.html }
+        run: node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=e2e-production-${{ matrix.leaflet }}.tap e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: results-${{ matrix.browser }}-${{ matrix.leaflet }}
           path: |
-            e2e-*.tap
+            *.tap
+            screenshots/
             dist/DispatchSim.html
 
   windows-edge:
@@ -58,8 +75,12 @@ jobs:
       - run: npx playwright install msedge || echo "Edge is preinstalled on windows-latest"
       - run: node tools/build.mjs
       - name: Browser tests in Edge, opening the file from disk like players do
-        env: { DS_BROWSER: msedge, DS_LEAFLET: real }
+        env: { DS_BROWSER: msedge, DS_LEAFLET: real, DS_SHOTS: screenshots }
         run: node --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=e2e-msedge.tap e2e/booking-dashboard.spec.mjs e2e/messaging.spec.mjs e2e/saves.spec.mjs
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: results-msedge-windows, path: e2e-msedge.tap }
+        with:
+          name: results-msedge-windows
+          path: |
+            e2e-msedge.tap
+            screenshots/

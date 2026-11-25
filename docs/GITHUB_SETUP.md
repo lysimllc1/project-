@@ -1,107 +1,62 @@
-# Connecting this work to your existing GitHub repository
+# GitHub setup for lysimllc1/project-
 
-Goal: put Phase 0 on a separate branch `develop-4.0`, get a preview build, and leave the stable
-3.4.1 site and your `main` branch untouched.
+| Thing | Where | Who writes to it |
+|---|---|---|
+| Production game | `project-` → branch `main` → `index.html` (GitHub Pages) | nobody from 4.0 work; CI checks its SHA-256 |
+| 4.0 development | `project-` → branch `develop-4.0` | Claude (push to this branch only) |
+| Tests | GitHub Actions in `project-`, workflow **ci**, on every push to `develop-4.0` | read-only, no deploys |
+| Preview site | separate repository `lysimllc1/dispatchsim-preview` → its own GitHub Pages | its own workflow; reads `develop-4.0` (public), needs no secrets |
 
-What is in the ZIP: a git repository with history.
-- `main` — baseline commit only (3.3 source + the frozen 3.4.1 file). Do **not** push this over your `main`.
-- `develop-4.0` — the Phase 0 work (3 commits on top of the baseline).
-- tag `baseline-3.4.1`.
+## Manual steps (about 10 minutes)
 
-Your repository has its own history, which is unrelated to this one. The safest way is therefore to
-create the branch from **your** `main` and copy the Phase 0 files onto it (method A).
+### 1. Protect `main`
+1. Open https://github.com/lysimllc1/project-/settings/branches
+2. **Add branch ruleset** (or "Add rule") → target branch `main`.
+3. Turn on **Require a pull request before merging**, **Block force pushes**, **Restrict deletions**. Save.
 
-## 0. Before you start (2 minutes)
+### 2. Check how the production site is published
+Open https://github.com/lysimllc1/project-/settings/pages and note **Build and deployment → Source**.
+Expected: "Deploy from a branch", branch `main`, folder `/ (root)`. Leave it exactly as it is.
 
-1. On GitHub open your repository → **Settings → Pages** and note **Source**:
-   "Deploy from a branch" (which branch and folder?) or "GitHub Actions". Your stable site keeps this setting.
-2. **Settings → Branches → Add branch protection rule** for `main`: require a pull request before merging.
-   This prevents anyone (including automation) from pushing straight to the stable branch.
-3. Install Git and Node.js 20 or newer on your computer.
+### 3. Let Claude reach the repository
+1. In Claude, open **Settings → Connectors**, find **GitHub**, choose **Connect** (or reconnect).
+2. GitHub asks to authorize / install the Claude app for your account `lysimllc1`.
+   Choose **Only select repositories** and pick `project-` (add `dispatchsim-preview` after step 4).
+3. Come back to this chat and say "GitHub connected".
 
-## A. Recommended: new branch from your main, copy the files
+### 4. Create the preview repository
+1. Open https://github.com/new
+2. Owner `lysimllc1`, name `dispatchsim-preview`, **Public**, leave "Add a README" unchecked → **Create repository**.
+3. In the new repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. Add it to the Claude app's repository list (GitHub → Settings → Applications → the Claude app → Configure).
 
-```bash
-git clone https://github.com/<you>/<repo>.git dispatchsim-live
-cd dispatchsim-live
-git switch -c develop-4.0              # new branch based on your current main
+After that, Claude pushes `develop-4.0` to `project-` and the preview workflow (`deploy/preview-repo/`) to
+`dispatchsim-preview`. The preview will be at https://lysimllc1.github.io/dispatchsim-preview/
 
-# unzip dispatchsim-4.0-phase0.zip somewhere else, then copy its working files (not its .git) in:
-#   macOS/Linux:  rsync -a --exclude .git ../dispatchsim-4.0-phase0/ ./
-#   Windows (PowerShell):
-#     robocopy ..\dispatchsim-4.0-phase0 . /E /XD .git
-git status                             # review: files you already had and that differ show as modified
+### Without connecting GitHub (alternative)
+With Git installed, push the prepared branch yourself from the bundle file:
 ```
-
-Check that the files your stable site serves did not change. If your Pages site serves `index.html`
-from the repository root, it must not appear as modified (this project builds into `dist/`, which is
-ignored by `.gitignore`).
-
-```bash
-git add -A
-git commit -m "DispatchSim 4.0 Phase 0: 3.4.1 in source form, tests, CI"
-git push -u origin develop-4.0
+git clone https://github.com/lysimllc1/project-.git
+cd project-
+git fetch ../project--develop-4.0.bundle develop-4.0:develop-4.0
+git push origin develop-4.0
 ```
+This creates only the branch `develop-4.0`; `main` is not changed. For the preview, copy the two files in
+`deploy/preview-repo/` into the new repository (GitHub web: Add file → Upload files, keep the `.github/workflows/` path).
 
-## B. Alternative: keep the Phase 0 commit history
+## What CI runs (`.github/workflows/ci.yml`)
+- **production file unchanged** — SHA-256 of `index.html` and of the frozen 3.4.1 file.
+- **chromium / firefox / webkit · map real** — build, port check, engine tests (Chromium), 11 browser tests with
+  real Leaflet 1.9.4 from unpkg (tiles answered locally, OpenStreetMap is never contacted).
+- **chromium · map blocked / stub** — offline map fallback, and the `window.L` regression check.
+- Chromium jobs also run the same tests against the frozen 3.4.1 file and against production `index.html`
+  (informational for production).
+- **Microsoft Edge on Windows · map real** — the same tests in Edge on a GitHub Windows Server runner, the file
+  opened from disk as players do, Dashboard screenshots attached as artifacts.
 
-```bash
-cd dispatchsim-4.0-phase0              # the unzipped folder
-git remote add origin https://github.com/<you>/<repo>.git
-git push origin develop-4.0            # pushes only this branch; your main is not touched
+## Run locally
 ```
-
-This branch does not share history with your `main`, so GitHub will not offer a pull request
-between them until Phase 9. Method A avoids that.
-
-## C. Check CI
-
-GitHub → **Actions** → workflow **ci** runs on every push to `develop-4.0`:
-- Chromium, Firefox, WebKit with real Leaflet; Chromium with the map blocked and with the Leaflet stub;
-- **Microsoft Edge on Windows** with real Leaflet, opening the file from disk like players do;
-- the same browser tests against the frozen 3.4.1 file (characterization).
-
-Test results (TAP files) and the built `DispatchSim.html` are attached to each run as artifacts.
-The Dashboard crash counts as resolved only when "booking through the Load Board, then Dashboard"
-passes in the real-Leaflet jobs, Edge included.
-
-## D. Preview deployment (optional, off by default)
-
-`.github/workflows/preview.yml` does nothing until you set a repository variable
-(**Settings → Secrets and variables → Actions → Variables → New variable**) named `PREVIEW_TARGET`.
-It runs all tests first and publishes only if they pass.
-
-Pick the option that matches what you noted in step 0:
-
-1. Pages source is **"Deploy from a branch: gh-pages"** → set `PREVIEW_TARGET` = `gh-pages-subfolder`.
-   The preview appears at `https://<you>.github.io/<repo>/preview/`. Only the `preview/` folder is written;
-   the stable files on `gh-pages` are kept.
-2. Pages source is anything else (for example `main` / root or "GitHub Actions") → do **not** switch it.
-   Use a separate repository for previews:
-   - create an empty repository, e.g. `<repo>-preview`, enable Pages on its `gh-pages` branch;
-   - create a deploy key: `ssh-keygen -t ed25519 -f preview_key -N ""`;
-     add `preview_key.pub` to the preview repository (Settings → Deploy keys, allow write);
-     add the private key `preview_key` to your main repository as secret `PREVIEW_DEPLOY_KEY`;
-   - set variables `PREVIEW_TARGET` = `separate-repo` and `PREVIEW_REPO` = `<you>/<repo>-preview`.
-   The preview appears at `https://<you>.github.io/<repo>-preview/`.
-
-No API keys are needed by the game; none are stored in the repository or the built files.
-
-## E. Run everything locally
-
-```bash
-npm install
-npx playwright install chromium        # add firefox webkit msedge as needed
-npm run build                          # → dist/DispatchSim.html
-npm run verify:port                    # compares the script with the frozen 3.4.1 file
-npm run test:engine
-npm run test:e2e                       # real Leaflet from unpkg; needs internet
-DS_BROWSER=msedge npm run test:e2e     # Windows/macOS with Edge installed
-DS_LEAFLET=blocked npm run test:e2e    # simulate an offline machine
-npm run test:e2e:legacy                # same tests against the frozen 3.4.1 file
-node tools/repro-lmap-crash.mjs        # shows how the old map code broke the Dashboard
+npm install && npx playwright install chromium
+npm run build && npm run test:engine && npm run test:e2e
+DS_BROWSER=msedge npm run test:e2e      # on Windows with Edge
 ```
-
-Saves: the game keeps saves in the browser, per site. Saves from the local file do not appear on the
-GitHub Pages preview automatically. Use **Settings → Download all saves** in one, then **Import saves file**
-in the other (the import backs up the current saves first).

@@ -20,7 +20,9 @@ const pw = (() => { try { return require('playwright'); } catch { return createR
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const TARGET = resolve(ROOT, process.env.DS_TARGET || 'dist/DispatchSim.html');
-export const IS_LEGACY = /DispatchSim-3\.4\.1\.html$/.test(TARGET);
+// Anything that is not the 4.0 build in dist/ (the frozen 3.4.1 file, the production index.html) is a legacy target:
+// tests for features added in 4.0 are skipped there.
+export const IS_LEGACY = !/[\\/]dist[\\/][^\\/]+\.html$/.test(TARGET);
 export const LEAFLET = process.env.DS_LEAFLET || 'real';
 const SHIM = process.env.DS_REACT_SHIM;
 const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNo6GgAAAKEAUHadCfeAAAAAElFTkSuQmCC', 'base64');

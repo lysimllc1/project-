@@ -1,0 +1,44 @@
+# Lives in the SEPARATE preview repository (lysimllc1/dispatchsim-preview), not in lysimllc1/project-.
+# It reads the public branch develop-4.0 of lysimllc1/project-, runs the Phase 0 tests, and publishes
+# the built game to this repository's own GitHub Pages site. It needs no secrets and has no write
+# access to lysimllc1/project-, so the production site (project-/main) cannot be affected.
+name: preview
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'   # hourly: picks up new commits on develop-4.0
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs: { sha: '${{ steps.src.outputs.sha }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: lysimllc1/project-, ref: develop-4.0 }
+      - id: src
+        run: echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Gate — tests must pass before the preview is replaced
+        run: npm run test:engine && npm run test:e2e
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp dist/DispatchSim.html site/index.html
+          cp dist/DispatchSim.html site/DispatchSim.html
+          printf 'DispatchSim 4.0 preview\nsource: lysimllc1/project- develop-4.0 @ %s\nbuilt: %s\n' "${{ steps.src.outputs.sha }}" "$(date -u +%FT%TZ)" > site/version.txt
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

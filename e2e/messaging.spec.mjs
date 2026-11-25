@@ -64,14 +64,18 @@ test('unread: a reply that arrives elsewhere raises the Messages badge, opening 
     assert.equal(await navBadge(page).innerText(), String(total), 'nav badge equals the unread total');
 
     await page.locator('.side-nav button', { hasText: 'Messages' }).click();
-    const row = page.locator('.th.ds-unread', { hasText: th.name }).first();
-    await row.waitFor();
-    await row.click();
+    // 3.4.1 and later show the list with the unread row highlighted; older builds reopen the last thread directly
+    const autoOpened = await page.evaluate(() => window.__ds.getS().ui.openThread);
+    if (autoOpened !== th.id) {
+      const row = page.locator('.th', { hasText: th.name }).first();
+      await row.locator('.badge').waitFor(); // the row shows its unread count
+      await row.click();
+    }
     await page.waitForFunction(id => !window.__ds.getS().threads[id].unread, th.id);
     const left = (await S(page)).threads.reduce((a, x) => a + x.unread, 0);
     assert.equal(left ? await navBadge(page).innerText() : String(await navBadge(page).count()), String(left), 'badge updated after opening');
     assertClean(t, ctx, 'unread');
-    t.diagnostic(`unread total before opening ${total}, after ${left}`);
+    t.diagnostic(`unread total before opening ${total}, after ${left}; thread reopened automatically: ${autoOpened === th.id}`);
   } finally { await ctx.close(); }
 });
 

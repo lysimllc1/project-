@@ -4,7 +4,8 @@ Educational simulator. All companies, brokers, drivers, loads and documents are 
 Freight demand, traffic, weather, routes and ETAs in the game are simulated, not live data.
 
 **Status:** Phase 0 of the 4.0 rebuild (branch `develop-4.0`, version 4.0.0-alpha.0).
-The stable release for players is still **3.4.1**, kept byte-for-byte in `legacy/3.4.1/`.
+The production site (`index.html` on `main`) is untouched by this work — see [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
+The 3.4.1 release used as the baseline is kept byte-for-byte in `legacy/3.4.1/`.
 Phase 0 moves everything 3.4.1 added into source form and pins its behaviour with tests;
 no gameplay rule has changed yet.
 
